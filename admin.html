@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة Jedo Gameing</title>
+  <style>
+    body { background:#0b0f19; color:#f1f5f9; font-family:system-ui,-apple-system,sans-serif; padding:16px; }
+    .box { max-width:760px; margin:0 auto; background:#131b2c; padding:18px; border-radius:14px; border:1px solid rgba(255,255,255,0.1); }
+    input, button { padding:10px 12px; border-radius:8px; border:1px solid #334155; font-size:0.9rem; }
+    input { background:#0f172a; color:#fff; width:100%; max-width:260px; }
+    button { background:#00d4ff; color:#000; font-weight:700; cursor:pointer; border:none; }
+    .order { border:1px solid #334155; border-radius:10px; padding:12px; margin-top:10px; background:#0f172a; }
+    .order.done { border-color:#22c55e; opacity:0.85; }
+    .actions { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+    .btn-done { background:#22c55e; color:#000; }
+    .btn-del { background:#ef4444; color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="box" id="loginBox">
+    <h2>دخول الإدارة</h2>
+    <p style="color:#94a3b8;font-size:0.85rem;margin:8px 0 12px;">أدخل كلمة المرور للمتابعة</p>
+    <input type="password" id="passInput" placeholder="كلمة السر" />
+    <button onclick="checkPass()">دخول</button>
+  </div>
+
+  <div class="box" id="panel" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <h2>الطلبات المحفوظة</h2>
+      <a href="index.html" style="color:#00d4ff;text-decoration:none;font-size:0.85rem;">&rarr; العودة للمتجر</a>
+    </div>
+    <div id="ordersList" style="margin-top:12px;"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === "jedo-secret") showPanel();
+
+    function checkPass() {
+      const val = document.getElementById("passInput").value.trim();
+      if (val === "jedo fon") showPanel();
+      else alert("كلمة السر غير صحيحة");
+    }
+
+    function showPanel() {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("panel").style.display = "block";
+      renderOrders();
+    }
+
+    function renderOrders() {
+      const list = document.getElementById("ordersList");
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      if (!orders.length) {
+        list.innerHTML = "<p style='color:#94a3b8;'>لا توجد طلبات حتى الآن.</p>";
+        return;
+      }
+
+      list.innerHTML = orders.map((o, i) => `
+        <div class="order ${o.status === 'مكتمل' ? 'done' : ''}">
+          <strong>${o.id} - ${o.game} (${o.pkg})</strong> | <span style="color:#00d4ff;">${o.status}</span><br>
+          <small style="color:#94a3b8;">السعر: ${o.price} | ID: ${o.playerId} | Zone: ${o.zoneId} | عملية: ${o.trxRef} | ${o.date}</small>
+          <div class="actions">
+            ${o.status !== 'مكتمل' ? `<button class="btn-done" onclick="markDone(${i})">تحديد كمكتمل</button>` : ""}
+            <button class="btn-del" onclick="delOrder(${i})">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function markDone(i) {
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      orders[i].status = "مكتمل";
+      localStorage.setItem("jedo_orders", JSON.stringify(orders));
+      renderOrders();
+    }
+
+    function delOrder(i) {
+      const orders = JSON.parse(localStorage.getItem("jedo_orders") || "[]");
+      orders.splice(i, 1);
+      localStorage.setItem("jedo_orders", JSON.stringify(orders));
+      renderOrders();
+    }
+  </script>
+</body>
+</html>
